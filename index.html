@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>klasseSachsen. Das ist sächsisch.</title>
+<meta name="robots" content="noindex">
+<style>
+@font-face{font-family:"Bricolage Grotesque";src:url(fonts/BricolageGrotesque-Bold.ttf);font-weight:100 700;font-display:swap}
+@font-face{font-family:"Bricolage Grotesque";src:url(fonts/BricolageGrotesque-ExtraBold.ttf);font-weight:701 900;font-display:swap}
+/* Leitbild: ki/weiss/weiss_handbemalt.png. Weiß = offen, handbemalt = entdeckt. Hellblau, Weiß, tiefes Dunkelblau, kein Schwarz.
+   Umfang nach Leistungsverzeichnis 4.2: 10 bis 15 Orte, je bis zu 5 Minispiele. Spielbar ist hier genau eines: der Förderkorb. */
+:root{--sky:#A7DCF9;--ink:#16293D;--blue:#2F7FC1;--soft:#E4F1FA;--white:#FDFDFB;--green:#5E9E57;--sh:0 .5cqw 1.4cqw rgba(40,90,130,.22)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:#A9DDF9;font-family:"Bricolage Grotesque",system-ui,sans-serif;color:var(--ink);overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+:focus-visible{outline:.25cqw solid var(--ink);outline-offset:.25cqw}
+.stage{position:fixed;inset:0;display:grid;place-items:center}
+.board{position:relative;width:min(100vw,calc(100vh*2000/1131));aspect-ratio:2000/1131;container-type:inline-size;overflow:hidden}
+.view{position:absolute;inset:0;display:none}
+.view.on{display:block}
+h1,h2,h3,p{margin:0}
+.pill{border-radius:99px;background:var(--white);padding:.62em 1.25em;font-weight:800;font-size:1.25cqw;box-shadow:var(--sh)}
+.pill.pri{background:var(--ink);color:#fff}
+.back{position:absolute;left:3cqw;top:2.6cqw;z-index:3}
+/* Wolken: aus dem Kartenbild gelöst (tools/wolken.py), ziehen langsam */
+.sky{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.sky img{position:absolute;animation:zieh 26s ease-in-out infinite alternate}
+.sky img:nth-child(2){animation-duration:34s;animation-delay:-9s}
+.sky img:nth-child(3){animation-duration:30s;animation-delay:-17s}
+.sky img:nth-child(4){animation-duration:38s;animation-delay:-5s}
+@keyframes zieh{from{transform:translate(-2.2cqw,.25cqw)}50%{transform:translate(0,-.3cqw)}to{transform:translate(2.2cqw,.2cqw)}}
+/* Karte */
+#map canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pin{position:absolute;transform:translate(-50%,-100%);display:flex;align-items:center;gap:.5em;padding:.3em .5em .32em .34em;border-radius:99px;background:var(--white);font-weight:800;font-size:1.02cqw;letter-spacing:-.01em;white-space:nowrap;box-shadow:0 .4cqw 1cqw rgba(40,90,130,.22);transition:transform .15s}
+.pin:hover{transform:translate(-50%,-100%) scale(1.06)}
+.pin i{font-style:normal;display:grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:var(--soft);font-size:.86em}
+.pin.got i{background:var(--blue);color:#fff}
+.pin small{font-weight:600;font-size:.82em;background:var(--soft);border-radius:99px;padding:.18em .6em}
+.pin.full small{background:var(--green);color:#fff}
+.more{position:absolute;transform:translate(-50%,-50%);padding:.25em .7em;border-radius:99px;background:rgba(253,253,251,.9);box-shadow:0 .3cqw .8cqw rgba(40,90,130,.2);font-weight:600;font-size:.8cqw;color:#5E86A6;white-space:nowrap}
+.brand{position:absolute;left:3cqw;top:2.6cqw}
+.brand{font-size:3.5cqw}.brand svg{position:absolute;left:50%;top:.92em;height:2.5em;transform:translate(-50%,-50%)}.brand h1{position:relative;font-weight:800;font-size:1em;line-height:.92;letter-spacing:-.015em}.brand p{position:relative}
+.brand p{margin-top:.5cqw;font-weight:600;font-size:1.45cqw;letter-spacing:-.02em;color:var(--blue)}
+.stats{position:absolute;right:3cqw;bottom:3cqw;display:flex;gap:1cqw}
+.stat{background:var(--white);border-radius:1.3cqw;padding:.9cqw 1.3cqw 1cqw;box-shadow:var(--sh);min-width:11cqw}
+.stat b{display:block;font-weight:800;font-size:2.5cqw;letter-spacing:-.05em;line-height:1}
+.stat b span{font-size:.55em;opacity:.55;letter-spacing:-.02em}
+.stat em{display:block;font-style:normal;font-weight:600;font-size:.95cqw;margin-top:.25cqw}
+.note{position:absolute;left:3cqw;bottom:1.1cqw;font-size:.82cqw;opacity:.62;max-width:52cqw}
+/* Ortsseite */
+#place{background:linear-gradient(#B6E3FA,#9DD6F7)}
+.pl-art{position:absolute;left:3cqw;top:9cqw;width:40cqw;height:40cqw;display:grid;place-items:center}
+.pl-art img{max-width:100%;max-height:100%;filter:drop-shadow(0 1.6cqw 1.6cqw rgba(40,90,130,.28))}
+.pl-art.off img{filter:grayscale(1) brightness(1.3) contrast(.74) drop-shadow(0 1.6cqw 1.6cqw rgba(40,90,130,.2))}
+.pl-head{position:absolute;left:47cqw;top:5.2cqw;right:3cqw}
+.pl-head .th{font-weight:600;font-size:1.3cqw;color:var(--blue)}
+.pl-head h2{font-weight:800;font-size:5cqw;letter-spacing:-.05em;line-height:.95}
+.pl-head p{font-weight:600;font-size:1.3cqw;margin-top:.5cqw;max-width:40cqw}
+.games{position:absolute;left:47cqw;top:17.6cqw;right:3cqw;display:flex;flex-direction:column;gap:.85cqw}
+.game{display:flex;align-items:center;gap:1.2cqw;background:var(--white);border-radius:1.4cqw;padding:1cqw 1.2cqw;box-shadow:var(--sh);text-align:left;width:100%}
+.game .no{flex:none;width:3cqw;height:3cqw;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-weight:800;font-size:1.4cqw}
+.game.done .no{background:var(--green);color:#fff}
+.game.play .no{background:var(--blue);color:#fff}
+.game .tx{flex:1;min-width:0}
+.game .tx b{display:block;font-weight:800;font-size:1.55cqw;letter-spacing:-.03em;line-height:1.1}
+.game .tx span{display:block;font-weight:600;font-size:.98cqw;opacity:.7;margin-top:.15cqw}
+.game .st{flex:none;font-weight:800;font-size:1.05cqw;border-radius:99px;padding:.5em 1.1em;background:var(--soft)}
+.game.play .st{background:var(--ink);color:#fff}
+.game.done .st{background:none;color:var(--green)}
+.pl-foot{position:absolute;left:47cqw;bottom:2.6cqw;right:3cqw;font-size:.9cqw;opacity:.62}
+/* Minispiel Förderkorb: ein Stück aus dem weißen Modell, aufgeschnitten. Weiß = offen, Farbe erst nach dem Spiel. */
+#game{background:linear-gradient(#B6E3FA,#9DD6F7)}
+.block{position:absolute;left:15cqw;width:20cqw;top:14cqw;bottom:-3cqw;background:linear-gradient(90deg,#D9E7F2 0,#F4F9FC 16%,#FDFDFB 42%,#F5F9FC 74%,#D3E3EF 100%);overflow:hidden}
+.block .ln{position:absolute;left:0;right:0;height:.14cqw;background:#D5E5F1}
+#game .dark{position:absolute;inset:0;background:radial-gradient(circle at var(--lx,26cqw) var(--ly,20cqw),rgba(22,41,61,0) 6cqw,rgba(22,41,61,.8) 18cqw);opacity:0;pointer-events:none;transition:opacity .8s}
+#game.ride .dark{opacity:1}
+.top-art{position:absolute;left:15cqw;top:.4cqw;width:20cqw}
+.top-art img{width:100%;display:block;filter:grayscale(1) brightness(1.3) contrast(.74);transition:filter 1.2s}
+#game.won .top-art img{filter:none}
+.shaft{position:absolute;left:18.6cqw;top:17.6cqw;width:4.8cqw;bottom:2.2cqw;background:linear-gradient(#BCD9EE,#A6CAE5);border-radius:.5cqw .5cqw 1.2cqw 1.2cqw;box-shadow:inset 0 1.2cqw 1.4cqw -0.6cqw rgba(40,90,130,.45)}
+.rope{position:absolute;left:50%;top:0;width:.2cqw;margin-left:-.1cqw;background:#5E86A6;height:0}
+.cage{position:absolute;left:.6cqw;right:.6cqw;height:3.8cqw;margin-top:-1.9cqw;top:0;border-radius:.8cqw;background:var(--white);box-shadow:0 .4cqw 1cqw rgba(40,90,130,.4);display:grid;place-items:center;touch-action:none;cursor:grab}
+.cage::before{content:"";width:58%;height:54%;border-radius:.4cqw;background:#F6CE6B;box-shadow:0 0 1.4cqw rgba(246,206,107,.9)}
+.cage.fix{cursor:default}
+.tick{position:absolute;left:24.2cqw;font-weight:800;font-size:1cqw;color:#5E86A6;transform:translateY(-50%);white-space:nowrap}
+.mark{position:absolute;right:86cqw;background:var(--white);box-shadow:var(--sh);transform:translateY(-50%);font-weight:800;font-size:1cqw;color:var(--ink);border-radius:99px;padding:.3em .8em;white-space:nowrap}
+.mark.team{background:var(--ink);color:#fff}
+.mark.sol{background:#F6CE6B;right:auto;left:23.9cqw;box-shadow:none}
+.kirche{position:absolute;left:28.6cqw;display:none;flex-direction:column;align-items:center;gap:.4cqw;color:var(--ink);font-weight:800;font-size:.86cqw;text-align:center;line-height:1.15;width:6cqw}
+.kirche svg{display:block}
+#game.solved .kirche{display:flex}
+.panel{position:absolute;left:46cqw;right:3cqw;top:50%;transform:translateY(-50%);background:var(--white);border-radius:2cqw;padding:2.4cqw 2.6cqw;box-shadow:0 1cqw 3cqw rgba(20,30,45,.3)}
+.panel .kick{font-weight:800;font-size:1.05cqw;color:var(--blue);letter-spacing:.01em}
+.panel h2{font-weight:800;font-size:3.1cqw;letter-spacing:-.05em;line-height:1;margin-top:.4cqw}
+.panel p{font-weight:600;font-size:1.32cqw;line-height:1.3;margin-top:.9cqw}
+.depth{font-weight:800;font-size:7.4cqw;letter-spacing:-.06em;line-height:.95;margin-top:1cqw;font-variant-numeric:tabular-nums}
+.depth small{font-size:.38em;letter-spacing:-.03em;margin-left:.15em}
+.roles{display:flex;gap:.6cqw;margin-top:1.2cqw}
+.role{flex:1;border-radius:1cqw;background:var(--soft);padding:.6cqw .8cqw .7cqw;font-weight:600;font-size:.95cqw}
+.role b{display:block;font-weight:800;font-size:1.5cqw;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.role.now{background:var(--blue);color:#fff}
+.btns{display:flex;gap:.7cqw;margin-top:1.6cqw;flex-wrap:wrap}
+.hint{font-size:.95cqw;opacity:.65;margin-top:.8cqw;font-weight:600}
+/* Gewonnene Spielkarte: weißer Rand, Bildfeld in Himmelblau mit Wolke, darunter Titel und die eine Zahl */
+.win{display:flex;gap:2.4cqw;align-items:center}
+.card{position:relative;flex:none;width:19cqw;aspect-ratio:63/88;border-radius:1.6cqw;background:var(--white);box-shadow:0 1cqw 2.4cqw rgba(40,90,130,.32);padding:.8cqw;display:flex;flex-direction:column;transform:rotate(-3deg)}
+.card .pic{position:relative;flex:1;min-height:0;border-radius:1cqw;background:linear-gradient(#C3E8FC,#9DD6F7);display:grid;place-items:center;overflow:hidden}
+.card .pic .m{width:88%;margin-top:1.2cqw;filter:drop-shadow(0 .6cqw .6cqw rgba(40,90,130,.3))}
+.card .pic .w{position:absolute;right:-1cqw;top:3.4cqw;width:5.4cqw}
+.card .no{position:absolute;left:.7cqw;top:.7cqw;width:2.3cqw;height:2.3cqw;border-radius:50%;background:var(--white);display:grid;place-items:center;font-weight:800;font-size:1.25cqw}
+.card .th{position:absolute;right:.7cqw;top:.7cqw;height:2.3cqw;border-radius:99px;background:var(--white);display:grid;place-items:center;padding:0 .9cqw;font-weight:800;font-size:.85cqw;color:var(--blue)}
+.card .inf{padding:.9cqw .5cqw .3cqw}
+.card .ort{font-weight:800;font-size:.82cqw;color:var(--blue)}
+.card .nm{font-weight:800;font-size:1.75cqw;letter-spacing:-.04em;line-height:1.05;margin-top:.1cqw}
+.card .fact{display:flex;align-items:center;gap:.7cqw;margin-top:.6cqw;padding-top:.6cqw;border-top:.12cqw solid var(--soft)}
+.card .fact b{font-weight:800;font-size:2.3cqw;letter-spacing:-.05em;line-height:1;color:var(--blue);white-space:nowrap}
+.card .fact span{font-weight:700;font-size:.8cqw;line-height:1.2}
+@keyframes pop{from{transform:rotate(-14deg) scale(.6);opacity:0}to{transform:rotate(-3deg) scale(1);opacity:1}}
+.card.pop{animation:pop .6s cubic-bezier(.2,1.3,.4,1)}
+@media (prefers-reduced-motion:reduce){.pin,.card.pop,#game .dark,.sky img,.top-art img{transition:none;animation:none}}
+</style>
+</head>
+<body>
+<div class="stage"><div class="board" id="board">
+
+ <section class="view on" id="map" aria-label="Karte von Sachsen">
+  <canvas id="cv" width="2000" height="1131" role="img" aria-label="Modell von Sachsen aus zehn Stücken. Weiße Stücke sind noch nicht entdeckt, bemalte sind entdeckt."></canvas>
+  <div class="sky" aria-hidden="true"><img src="img/wolke_1.webp" alt="" style="left:84.5%;top:3%;width:14%"><img src="img/wolke_2.webp" alt="" style="left:2.5%;top:31.5%;width:8.6%"><img src="img/wolke_3.webp" alt="" style="left:5.2%;top:82.5%;width:8%"><img src="img/wolke_4.webp" alt="" style="left:85.8%;top:76%;width:8.6%"></div>
+  <header class="brand"><svg viewBox="-60 -10 1720 1280" aria-hidden="true"><path fill="#FDFDFB" stroke="#FDFDFB" stroke-width="90" stroke-linejoin="round" d="M1560 354 L1442 698 L1205 519 L1246 638 L556 1015 L347 1020 L262 1191 L40 911 L415 623 L195 454 L217 130 L579 52 L684 260 L947 288 L1400 107Z"/></svg><h1>klasse<br>Sachsen</h1><p>Das ist sächsisch.</p></header>
+  <div class="stats" aria-live="polite">
+   <div class="stat"><b id="s-orte"></b><em>Orte entdeckt</em></div>
+   <div class="stat"><b id="s-spiele"></b><em>Minispiele gespielt</em></div>
+   <div class="stat"><b id="s-karten"></b><em>Spielkarten gesammelt</em></div>
+  </div>
+  <div class="note">Demonstrator von Berger Studios zum Angebot. Beispielinhalte, nicht mit der SBG abgestimmt. Spielbar ist ein Minispiel: der Förderkorb in Freiberg. Datenschutz: keine Anmeldung, keine Cookies, kein Tracking; eure Eingaben bleiben auf dem Gerät. Beim Aufruf verarbeitet der Hoster Vercel technisch nötige Zugriffsdaten wie die IP-Adresse. <a href="https://www.berger-studios.de/impressum" style="color:inherit">Impressum</a></div>
+ </section>
+
+ <section class="view" id="place" aria-label="Ort">
+  <div class="sky" aria-hidden="true"><img src="img/wolke_1.webp" alt="" style="left:80%;top:3%;width:13%"><img src="img/wolke_2.webp" alt="" style="left:33%;top:4%;width:8%"><img src="img/wolke_3.webp" alt="" style="left:38%;top:86%;width:8%"><img src="img/wolke_4.webp" alt="" style="left:90%;top:80%;width:8%"></div>
+  <button class="pill back" id="p-back" type="button">Zur Karte</button>
+  <div class="pl-art" id="p-art"><img id="p-img" alt=""></div>
+  <div class="pl-head"><div class="th" id="p-th"></div><h2 id="p-name"></h2><p id="p-cap"></p></div>
+  <div class="games" id="p-games"></div>
+  <div class="pl-foot" id="p-foot"></div>
+ </section>
+
+ <section class="view" id="game" aria-label="Minispiel Der Förderkorb">
+  <div class="sky" aria-hidden="true"><img src="img/wolke_1.webp" alt="" style="left:83%;top:4%;width:13%"><img src="img/wolke_2.webp" alt="" style="left:47%;top:7%;width:8%"><img src="img/wolke_3.webp" alt="" style="left:3%;top:84%;width:7.5%"><img src="img/wolke_4.webp" alt="" style="left:88%;top:84%;width:9%"></div>
+  <button class="pill back" id="g-back" type="button">Abbrechen</button>
+  <div class="block" id="block"><div id="lines"></div></div>
+  <div class="top-art"><img src="img/ort_freiberg.webp" alt=""></div>
+  <div id="ticks"></div><div id="marks"></div>
+  <div class="shaft" id="shaft"><div class="rope" id="rope"></div>
+   <div class="cage" id="cage" role="slider" tabindex="0" aria-label="Förderkorb. Zieht ihn auf eure Tiefe." aria-valuemin="0" aria-valuemax="300" aria-valuenow="0"></div></div>
+  <div class="kirche" id="kirche"><svg viewBox="0 0 60 91" aria-hidden="true"><path fill="#A6CAE5" d="M27 0h6v9c9 2 15 12 15 26v8h6v48H6V43h6v-8C12 21 18 11 27 9z"/></svg>Frauen&shy;kirche: 91&nbsp;m</div>
+  <div class="dark"></div>
+  <div class="panel" id="panel"></div>
+ </section>
+
+</div></div>
+<script>
+/* Orte: geprüfte Beispielfakten. games = gespielte Minispiele von fünf. */
+const P=[
+ {k:'leipzig',n:1,name:'Leipzig',th:'Macht',cap:'Friedliche Revolution 1989. Montags auf die Straße, für die Freiheit.',x:378,y:140,games:0},
+ {k:'meissen',n:2,name:'Meißen',th:'Kultur',cap:'1710: erste Porzellanmanufaktur Europas. Und der Ort der letzten Aufgabe: die Albrechtsburg.',x:800,y:172,games:5},
+ {k:'freiberg',n:3,name:'Freiberg',th:'Innovation',cap:'1168 Silber gefunden. Dann 800 Jahre weitergegraben.',x:735,y:318,games:0},
+ {k:'bastei',n:4,name:'Bastei',th:'Raum',cap:'Rund 190 Meter über der Elbe. Und zwischen den Felsen eine Brücke aus Sandstein.',x:1040,y:278,games:0},
+ {k:'bautzen',n:5,name:'Bautzen',th:'Begegnung',cap:'Unser Ortsschild spricht zwei Sprachen: Deutsch und Sorbisch. Budyšin!',x:1118,y:165,games:5},
+ {k:'herrnhut',n:6,name:'Herrnhut',th:'Glaube',cap:'Unser Stern hat 25 Zacken. Wir haben nachgezählt.',x:1345,y:300,games:0},
+ {ex:1,x:330,y:690},{ex:1,x:560,y:525},{ex:1,x:580,y:205},{ex:1,x:1250,y:222}];
+/* Minispiele: Formate nach Leistungsverzeichnis (Schätzfragen, Dilemma-Entscheidungen, Puzzles). Für Freiberg ausformuliert. */
+const FORM=['Schätzfrage','Dilemma-Entscheidung','Bild-Detektiv','Puzzle','Team-Aufgabe'];
+const FREI=[['Der Förderkorb','Schätzfrage · Wie tief geht es hinab?'],['Stützen oder Silber?','Dilemma-Entscheidung · Ihr leitet die Grube'],['Spuren im Erzgebirge','Bild-Detektiv · Findet vier Spuren des Bergbaus'],['Puzzle','Beispielformat'],['Team-Aufgabe','Beispielformat']];
+const $=id=>document.getElementById(id),cv=$('cv'),cx=cv.getContext('2d'),W=2000,H=1131,F=W/1592;
+const load=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=s});
+const rm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+let IMG_W,IMG_C,MASK=[],LAB,LW,LH,cur=null,anim=null;
+const show=id=>{document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id))};
+(async()=>{
+ const [w,c,t]=await Promise.all([load('img/brett_weiss.webp'),load('img/brett_farbe.webp'),load('img/brett_teile.png')]);IMG_W=w;IMG_C=c;LW=t.width;LH=t.height;
+ const tc=document.createElement('canvas');tc.width=LW;tc.height=LH;const tx=tc.getContext('2d',{willReadFrequently:true});tx.drawImage(t,0,0);LAB=tx.getImageData(0,0,LW,LH).data;
+ for(let i=0;i<10;i++){const m=document.createElement('canvas');m.width=LW;m.height=LH;const mx=m.getContext('2d'),id=mx.createImageData(LW,LH);for(let p=0;p<LW*LH;p++)if(Math.round(LAB[p*4]/20)-1===i)id.data[p*4+3]=255;mx.putImageData(id,0,0);
+  const o=document.createElement('canvas');o.width=W;o.height=H;const ox=o.getContext('2d');ox.imageSmoothingQuality='high';ox.drawImage(m,0,0,W,H);ox.globalCompositeOperation='source-in';ox.drawImage(IMG_C,0,0,W,H);MASK[i]=o}
+ P.forEach((p,i)=>{if(p.ex){const d=document.createElement('div');d.className='more';d.textContent='weiterer Ort';d.style.left=p.x/1592*100+'%';d.style.top=p.y/900*100+'%';$('map').appendChild(d);return}
+  const b=document.createElement('button');b.type='button';b.className='pin';b.style.left=p.x/1592*100+'%';b.style.top=p.y/900*100+'%';b.onclick=()=>place(i);$('map').appendChild(b);p.pin=b});
+ draw();sync();const h=location.hash.slice(1);
+ if(h==='spiel'){place(2);startGame()}else if(h.startsWith('spiel-')){place(2);startGame();jump(+h.slice(6))}else if(h==='alle'){P.forEach(p=>{if(!p.ex)p.games=5});draw();sync()}else{const hi=P.findIndex(p=>p.k===h);if(hi>=0)place(hi)}
+ document.body.dataset.ready='1'})();
+function draw(rev){cx.clearRect(0,0,W,H);cx.drawImage(IMG_W,0,0,W,H);P.forEach((p,i)=>{if(!p.ex&&p.games>0)cx.drawImage(MASK[i],0,0)});
+ if(rev){cx.save();cx.beginPath();cx.arc(rev.x,rev.y,rev.r,0,7);cx.clip();cx.drawImage(MASK[rev.i],0,0);cx.restore()}}
+function sync(){const pl=P.filter(p=>!p.ex),g=pl.reduce((a,p)=>a+p.games,0),o=pl.filter(p=>p.games>0).length;
+ $('s-orte').innerHTML=`${o} <span>von 10</span>`;$('s-spiele').innerHTML=`${g} <span>von 50</span>`;$('s-karten').innerHTML=`${g} <span>von 50</span>`;
+ pl.forEach(p=>{p.pin.className='pin'+(p.games>0?' got':'')+(p.games===5?' full':'');p.pin.innerHTML=`<i>${p.n}</i>${p.name}<small>${p.games} von 5</small>`;p.pin.setAttribute('aria-label',`${p.name}, ${p.games} von 5 Minispielen gespielt`)})}
+/* Ortsseite */
+function place(i){cur=i;const p=P[i];show('place');$('p-img').src=`img/ort_${p.k}.webp`;$('p-img').alt=`Modell ${p.name}`;$('p-art').classList.toggle('off',p.games===0);$('p-th').textContent=`Ort ${p.n} · Thema ${p.th}`;$('p-name').textContent=p.name;$('p-cap').textContent=p.cap;
+ const G=$('p-games');G.innerHTML='';for(let j=0;j<5;j++){const done=j<p.games,play=p.k==='freiberg'&&j===0&&!done,t=p.k==='freiberg'?FREI[j]:[FORM[j],'Beispielformat'];
+  const e=document.createElement(play?'button':'div');e.className='game'+(done?' done':play?' play':'');if(play){e.type='button';e.onclick=startGame}
+  e.innerHTML=`<div class="no">${j+1}</div><div class="tx"><b>${t[0]}</b><span>${t[1]} · 5 bis 10 Minuten</span></div><div class="st">${done?'Gespielt':play?'Spielen':'Nicht im Demonstrator'}</div>`;G.appendChild(e)}
+ $('p-foot').textContent='Je Ort bis zu fünf Minispiele von 5 bis 10 Minuten. Die Reihenfolge wählt das Team selbst, kein Ort ist gesperrt. Für jedes gespielte Minispiel gibt es eine Spielkarte.'}
+$('p-back').onclick=()=>{show('map');if(P[cur]&&P[cur].pin)P[cur].pin.focus()};
+cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*LW),y=Math.floor((e.clientY-r.top)/r.height*LH),i=Math.round(LAB[(y*LW+x)*4]/20)-1;if(i>=0&&!P[i].ex)place(i)});
+
+/* Minispiel: Der Förderkorb. Drei Rollen schätzen, das Team einigt sich, dann fährt der Korb. Keine Punkte. */
+const ROLES=['Navigation','Protokoll','Recherche'],MAXD=300,SOL=150,G={step:0,val:0,tips:[],team:null};
+const shaft=$('shaft'),cage=$('cage'),game=$('game'),board=$('board');
+const pcOf=d=>4+d/MAXD*92;
+function setCage(d,raw){G.val=raw?Math.round(d):Math.max(0,Math.min(MAXD,Math.round(d/5)*5));const pc=pcOf(raw?d:G.val);cage.style.top=pc+'%';$('rope').style.height=pc+'%';cage.setAttribute('aria-valuenow',G.val);cage.setAttribute('aria-valuetext',G.val+' Meter');const n=$('d-now');if(n)n.firstChild.nodeValue=G.val;
+ const sr=shaft.getBoundingClientRect(),br=board.getBoundingClientRect();game.style.setProperty('--lx',((sr.left+sr.width/2-br.left)/br.width*100)+'cqw');game.style.setProperty('--ly',((sr.top+sr.height*pc/100-br.top)/br.width*100)+'cqw')}
+function topOf(d){const sr=shaft.getBoundingClientRect(),br=board.getBoundingClientRect();return ((sr.top-br.top)+sr.height*pcOf(d)/100)/br.height*100}
+function ticks(){const T=$('ticks'),L=$('lines');T.innerHTML='';L.innerHTML='';const bl=$('block').getBoundingClientRect(),br=board.getBoundingClientRect();for(let d=50;d<=MAXD;d+=50){const t=document.createElement('div');t.className='tick';t.style.top=topOf(d)+'%';t.textContent=d+' m';T.appendChild(t);const l=document.createElement('div');l.className='ln';l.style.top=(topOf(d)/100*br.height-(bl.top-br.top))+'px';L.appendChild(l)}}
+let USED=[];function mark(d,label,cls){const m=document.createElement('div');m.className='mark '+(cls||'');let t=topOf(d);if(cls!=='sol'){while(USED.some(u=>Math.abs(u-t)<3.3))t+=3.3;USED.push(t)}m.style.top=t+'%';m.textContent=`${label}: ${d} m`;$('marks').appendChild(m)}
+function startGame(){show('game');G.step=0;G.tips=[];G.team=null;USED=[];$('marks').innerHTML='';game.classList.remove('ride','solved','won');cage.classList.remove('fix');ticks();setCage(0);panel()}
+function panel(){const p=$('panel'),s=G.step;
+ const roles=()=>`<div class="roles">${ROLES.map((r,i)=>`<div class="role${s===i+1?' now':''}">${r}<b>${G.tips[i]!=null?G.tips[i]+' m':'?'}</b></div>`).join('')}</div>`;
+ if(s===0)p.innerHTML=`<div class="kick">Freiberg · Minispiel 1 von 5 · Schätzfrage</div><h2>Der Förderkorb</h2><p>Glück auf! So grüßen sich Bergleute bis heute. Über 800 Jahre lang haben Menschen hier nach Silber gegraben.</p><p>Im Bergwerk Reiche Zeche fahren Besucher mit dem Förderkorb nach unten. Wie tief geht es hinab?</p><div class="btns"><button class="pill pri" id="go" type="button">Los geht’s</button></div><div class="hint">Ihr spielt zu dritt an einem Gerät. Jede Rolle zieht den Korb auf ihren Tipp.</div>`;
+ else if(s<=3)p.innerHTML=`<div class="kick">Tipp ${s} von 3</div><h2>${ROLES[s-1]} schätzt</h2><p>Zieht den Förderkorb im Schacht auf eure Tiefe.</p><div class="depth" id="d-now">${G.val}<small>Meter</small></div>${roles()}<div class="btns"><button class="pill pri" id="go" type="button">Tipp festlegen</button></div><div class="hint">Mit der Tastatur: Pfeil hoch und runter.</div>`;
+ else if(s===4)p.innerHTML=`<div class="kick">Jetzt gemeinsam</div><h2>Einigt euch</h2><p>Drei Tipps liegen vor. Einigt euch auf einen gemeinsamen Wert und zieht den Korb dorthin.</p><div class="depth" id="d-now">${G.val}<small>Meter</small></div>${roles()}<div class="btns"><button class="pill pri" id="go" type="button">Einfahren</button></div>`;
+ else if(s===5)p.innerHTML=`<div class="kick">Es geht abwärts</div><h2>Glück auf!</h2><div class="depth" id="d-now">0<small>Meter</small></div><p>Der Korb fährt. Haltet euch fest.</p>`;
+ else if(s===6){const d=Math.abs(G.team-SOL);p.innerHTML=`<div class="kick">Angekommen</div><h2>Gut 150 Meter</h2><p>Das ist tiefer, als die Dresdner Frauenkirche hoch ist. Früher wurde in Freiberg noch viel tiefer gegraben.</p><p>${d===0?'Euer Team lag genau richtig.':d<=25?`Euer Team lag nur ${d} Meter daneben. Das ist stark geschätzt.`:`Euer Team lag ${d} Meter daneben. Unter Tage verschätzt man sich leicht.`}</p>${roles()}<div class="btns"><button class="pill pri" id="go" type="button">Spielkarte holen</button></div>`}
+ else p.innerHTML=`<div class="win"><div class="card pop"><div class="pic"><img class="w" src="img/wolke_2.webp" alt=""><img class="m" src="img/ort_freiberg.webp" alt="Modell Freiberg"><div class="no">3</div><div class="th">Innovation</div></div><div class="inf"><div class="ort">Freiberg · Karte 1 von 5</div><div class="nm">Der Förderkorb</div><div class="fact"><b>150 m</b><span>Tiefer, als die Dresdner Frauenkirche hoch ist.</span></div></div></div><div><div class="kick">Neue Spielkarte · 1 von 5 in Freiberg</div><h2>Freiberg ist entdeckt</h2><p>Euer Stück von Sachsen bekommt jetzt Farbe. Vier Minispiele warten hier noch auf euch.</p><div class="btns"><button class="pill pri" id="go" type="button">Zur Karte</button></div></div></div>`;
+ const b=$('go');if(b)b.onclick=next}
+function next(){const s=G.step;
+ if(s===0){G.step=1;panel();setCage(0);cage.focus();return}
+ if(s>=1&&s<=3){G.tips[s-1]=G.val;mark(G.val,ROLES[s-1]);G.step++;const start=G.step===4?Math.round(G.tips.reduce((a,b)=>a+b,0)/3/5)*5:0;panel();setCage(start);cage.focus();return}
+ if(s===4){G.team=G.val;mark(G.val,'Team','team');G.step=5;panel();ride();return}
+ if(s===6){G.step=7;game.classList.add('won');panel();return}
+ if(s===7){const p=P[2];show('map');if(p.games===0&&!rm()){const x=p.x*F,y=(p.y+70)*F,t0=performance.now();const f=t=>{const u=Math.min(1,(t-t0)/1400),k=1-Math.pow(1-u,3);draw({i:2,x,y,r:k*900});if(u<1)anim=requestAnimationFrame(f);else{p.games=1;draw();sync()}};anim=requestAnimationFrame(f)}else{p.games=Math.max(1,p.games);draw();sync()}}}
+function ride(){cage.classList.add('fix');game.classList.add('ride');const t0=performance.now(),dur=rm()?1:5200;
+ const f=t=>{const u=Math.min(1,(t-t0)/dur),k=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;setCage(SOL*k,true);if(u<1)requestAnimationFrame(f);else setTimeout(solve,rm()?0:700)};requestAnimationFrame(f)}
+function solve(){game.classList.remove('ride');game.classList.add('solved');mark(SOL,'Wirklich','sol');const sr=shaft.getBoundingClientRect(),br=board.getBoundingClientRect(),k=$('kirche'),sv=k.querySelector('svg');
+ sv.style.height=(sr.height*.92*91/MAXD/br.width*100)+'cqw';sv.style.width='auto';k.style.top=topOf(0)+'%';G.step=6;panel()}
+function jump(s){G.tips=[120,200,90];G.team=135;G.tips.forEach((t,i)=>mark(t,ROLES[i]));if(s>=5)mark(G.team,'Team','team');
+ if(s===4){G.step=4;panel();setCage(135)}else if(s===6){setCage(SOL,true);cage.classList.add('fix');solve()}else{G.step=s;if(s===7)game.classList.add('won');panel()}}
+/* Korb ziehen: Zeiger und Tastatur */
+let drag=false;const fromY=y=>{const r=shaft.getBoundingClientRect();return ((y-r.top)/r.height*100-4)/92*MAXD};
+const live=()=>{if(G.step===0){G.step=1;panel()}return G.step>=1&&G.step<=4};
+cage.addEventListener('pointerdown',e=>{if(!live())return;drag=true;cage.setPointerCapture(e.pointerId)});
+cage.addEventListener('pointermove',e=>{if(drag)setCage(fromY(e.clientY))});
+cage.addEventListener('pointerup',()=>drag=false);cage.addEventListener('pointercancel',()=>drag=false);
+shaft.addEventListener('pointerdown',e=>{if(e.target===cage||!live())return;setCage(fromY(e.clientY))});
+cage.addEventListener('keydown',e=>{if(!live())return;const d={ArrowDown:5,ArrowUp:-5,PageDown:25,PageUp:-25}[e.key];if(d){e.preventDefault();setCage(G.val+d)}if(e.key==='Enter')next()});
+$('g-back').onclick=()=>place(2);
+addEventListener('resize',()=>{if(game.classList.contains('on'))ticks()});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
