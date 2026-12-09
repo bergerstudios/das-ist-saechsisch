@@ -11,7 +11,7 @@ Beispielinhalte, nicht mit der Auftraggeberin abgestimmt. Spielbar ist ein Minis
 - Karte von Sachsen aus zehn Stücken, sechs Ortsseiten
 - ein spielbares Minispiel mit Spielkarte als Belohnung
 - Bildbeitrag „Unser Sachsenbild“: regelbasierte Collage aus Spielkarten, ohne KI; Regler für Anordnung, Größe und Farbstimmung; PNG mit 2.048 × 2.048 Pixeln und Metadaten als JSON
-- Vorlesen mit der Stimme des Geräts, Tempo und einfache Sprache
+- Vorlesen mit Aufnahmen einer KI-erzeugten Stimme (Ordner `audio/`, laufen offline), Tempo und einfache Sprache; Sätze mit wechselnden Zahlen liest die Stimme des Geräts
 - Ansicht für Lehrkräfte mit beschreibenden Sätzen je Gruppe (Beispieldaten, keine Punkte)
 - läuft nach dem ersten Aufruf auch ohne Netz (Service Worker)
 - Bedienung mit Maus, Finger und Tastatur; Beschriftungen für Screenreader; Bewegung richtet sich nach der Geräteeinstellung

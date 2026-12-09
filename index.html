@@ -119,7 +119,7 @@ h1,h2,h3,p{margin:0}
 .card .fact span{font-weight:700;font-size:.8cqw;line-height:1.2}
 @keyframes pop{from{transform:rotate(-14deg) scale(.6);opacity:0}to{transform:rotate(-3deg) scale(1);opacity:1}}
 .card.pop{animation:pop .6s cubic-bezier(.2,1.3,.4,1)}
-/* Bedienhilfen oben rechts: Vorlesen (Stimme des Geräts), Tempo, einfache Sprache */
+/* Bedienhilfen oben rechts: Vorlesen, Tempo, einfache Sprache */
 .tools{position:absolute;right:3cqw;top:2.6cqw;z-index:6;display:flex;gap:.6cqw}
 .tools .pill{font-size:1cqw;padding:.55em 1.1em}
 .tools .pill[aria-pressed=true]{background:var(--ink);color:#fff}
@@ -168,7 +168,7 @@ h1,h2,h3,p{margin:0}
    <div class="stat"><b id="s-karten"></b><em>Spielkarten gesammelt</em></div>
   </div>
   <div class="acts"><button class="pill pri" id="m-bild" type="button">Unser Sachsenbild</button><button class="pill" id="m-lehr" type="button">Für Lehrkräfte</button></div>
-  <div class="note">Demonstrator von Berger Studios zum Angebot. Beispielinhalte, nicht mit der SBG abgestimmt. Spielbar ist ein Minispiel: der Förderkorb in Freiberg. Dazu der Bildbeitrag als Collage und eine Ansicht für Lehrkräfte mit Beispieldaten. Datenschutz: keine Anmeldung, keine Cookies, kein Tracking; eure Eingaben bleiben auf dem Gerät. Beim Aufruf verarbeitet der Hoster Vercel technisch nötige Zugriffsdaten wie die IP-Adresse. <a href="https://www.berger-studios.de/impressum" style="color:inherit">Impressum</a></div>
+  <div class="note">Demonstrator von Berger Studios zum Angebot. Beispielinhalte, nicht mit der SBG abgestimmt. Spielbar ist ein Minispiel: der Förderkorb in Freiberg. Dazu der Bildbeitrag als Collage und eine Ansicht für Lehrkräfte mit Beispieldaten. Die Vorlesestimme ist mit KI erzeugt. Datenschutz: keine Anmeldung, keine Cookies, kein Tracking; eure Eingaben bleiben auf dem Gerät. Beim Aufruf verarbeitet der Hoster Vercel technisch nötige Zugriffsdaten wie die IP-Adresse. <a href="https://www.berger-studios.de/impressum" style="color:inherit">Impressum</a></div>
  </section>
 
  <section class="view" id="place" aria-label="Ort">
@@ -291,14 +291,21 @@ shaft.addEventListener('pointerdown',e=>{if(e.target===cage||!live())return;setC
 cage.addEventListener('keydown',e=>{if(!live())return;const d={ArrowDown:5,ArrowUp:-5,PageDown:25,PageUp:-25}[e.key];if(d){e.preventDefault();setCage(G.val+d)}if(e.key==='Enter')next()});
 $('g-back').onclick=()=>place(2);
 addEventListener('resize',()=>{if(game.classList.contains('on'))ticks()});
-/* Bedienhilfen: Vorlesen mit der Stimme des Geräts (läuft offline), Tempo, einfache Sprache */
-const SY=window.speechSynthesis;let TEMPO=1;
-function stopRead(){if(SY)SY.cancel();const b=$('t-read');if(b){b.textContent='Vorlesen';b.setAttribute('aria-pressed','false')}}
+/* Bedienhilfen: Vorlesen, Tempo, einfache Sprache. Feste Texte kommen als Aufnahme (audio/*.mp3, KI-erzeugte Stimme, läuft offline).
+   Sätze mit wechselnden Zahlen und die Ansicht für Lehrkräfte liest die Stimme des Geräts. Fehlt eine Aufnahme, liest ebenfalls das Gerät. */
+const SY=window.speechSynthesis;let TEMPO=1,AU=null,RD=false;
+function stopRead(){RD=false;if(AU){const a=AU;AU=null;a.pause()}if(SY)SY.cancel();const b=$('t-read');if(b){b.textContent='Vorlesen';b.setAttribute('aria-pressed','false')}}
 function readText(){const v=document.querySelector('.view.on');if(v.id==='map')return 'klasseSachsen. Das ist sächsisch. Karte von Sachsen. '+[...v.querySelectorAll('.stat')].map(e=>e.innerText.replace(/\n/g,' ')).join('. ')+'. '+P.filter(p=>!p.ex).map(p=>p.pin.getAttribute('aria-label')).join('. ');
  return [...v.querySelectorAll('.rd')].map(e=>e.innerText.replace(/\n+/g,'. ')).join('. ')}
-if(SY){$('t-read').onclick=()=>{if(SY.speaking){stopRead();return}const u=new SpeechSynthesisUtterance(readText());u.lang='de-DE';u.rate=TEMPO;const vo=SY.getVoices().find(x=>x.lang&&x.lang.startsWith('de'));if(vo)u.voice=vo;u.onend=u.onerror=stopRead;SY.speak(u);$('t-read').textContent='Stopp';$('t-read').setAttribute('aria-pressed','true')};
- $('t-tempo').onclick=()=>{TEMPO=TEMPO===1?.75:1;$('t-tempo').textContent='Tempo: '+(TEMPO===1?'normal':'langsam');stopRead()}}
-else{$('t-read').hidden=true;$('t-tempo').hidden=true}
+function clips(){const v=document.querySelector('.view.on').id,x=EASY?'e':'n',s=G.step;
+ if(v==='map')return{c:['karte']};if(v==='place')return{c:[`ort_${P[cur].k}_${x}`,'fuss_'+x]};if(v==='bild')return{c:['bild_'+x]};
+ if(v==='game')return s===0?{c:['spiel0_'+x]}:s<=3?{c:[`tipp${s}_${x}`]}:s===4?{c:['einigen_'+x]}:s===5?{c:['fahrt']}:s===6?{c:['ziel_'+x],rest:$('panel').querySelectorAll('p')[1].innerText}:{c:['gewinn_'+x]};
+ return{c:[]}}
+function speak(t){if(!SY||!t||!RD){stopRead();return}const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=TEMPO;const vo=SY.getVoices().find(x=>x.lang&&x.lang.startsWith('de'));if(vo)u.voice=vo;u.onend=u.onerror=()=>{if(RD&&!AU)stopRead()};SY.speak(u)}
+function playQ(q,rest){if(!RD)return;if(!q.length){rest?speak(rest):stopRead();return}const a=new Audio(`audio/${q[0]}.mp3`);AU=a;a.playbackRate=TEMPO;
+ const fail=()=>{if(AU!==a)return;AU=null;speak(readText())};a.onended=()=>{if(AU!==a)return;AU=null;playQ(q.slice(1),rest)};a.onerror=fail;a.play().catch(fail)}
+$('t-read').onclick=()=>{if(RD){stopRead();return}RD=true;$('t-read').textContent='Stopp';$('t-read').setAttribute('aria-pressed','true');const k=clips();k.c.length?playQ(k.c,k.rest):speak(readText())};
+$('t-tempo').onclick=()=>{TEMPO=TEMPO===1?.75:1;$('t-tempo').textContent='Tempo: '+(TEMPO===1?'normal':'langsam');stopRead()};
 $('t-easy').setAttribute('aria-pressed',EASY);
 $('t-easy').onclick=()=>{EASY=!EASY;$('t-easy').setAttribute('aria-pressed',EASY);stopRead();const v=document.querySelector('.view.on').id;if(v==='place')place(cur);else if(v==='game')panel();else if(v==='bild')bildText()};
 
