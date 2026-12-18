@@ -16,7 +16,8 @@ html,body{height:100%;margin:0}
 body{background:#A9DDF9;font-family:"Bricolage Grotesque",system-ui,sans-serif;color:var(--ink);overflow:hidden;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;cursor:pointer;border:0}
 :focus-visible{outline:.25cqw solid var(--ink);outline-offset:.25cqw}
-.stage{position:fixed;inset:0;display:grid;place-items:center}
+.stage{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#B6E3FA,#9DD6F7)}
+.stage:has(#map.on)::before{content:"";position:fixed;inset:-8%;background:url(img/brett_weiss.webp) center/cover no-repeat;filter:blur(3.5vmax)}
 .board{position:relative;width:min(100vw,calc(100vh*2000/1131));aspect-ratio:2000/1131;container-type:inline-size;overflow:hidden}
 .view{position:absolute;inset:0;display:none}
 .view.on{display:block}
@@ -32,13 +33,16 @@ h1,h2,h3,p{margin:0}
 .sky img:nth-child(4){animation-duration:38s;animation-delay:-5s}
 @keyframes zieh{from{transform:translate(-2.2cqw,.25cqw)}50%{transform:translate(0,-.3cqw)}to{transform:translate(2.2cqw,.2cqw)}}
 /* Karte */
-#map canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#map canvas{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-mask-image:linear-gradient(to right,transparent,#000 5%,#000 95%,transparent),linear-gradient(to bottom,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(to right,transparent,#000 5%,#000 95%,transparent),linear-gradient(to bottom,transparent,#000 6%,#000 94%,transparent);-webkit-mask-composite:source-in;mask-composite:intersect}
 .pin{position:absolute;transform:translate(-50%,-100%);display:flex;align-items:center;gap:.5em;padding:.3em .5em .32em .34em;border-radius:99px;background:var(--white);font-weight:800;font-size:1.02cqw;letter-spacing:-.01em;white-space:nowrap;box-shadow:0 .4cqw 1cqw rgba(40,90,130,.22);transition:transform .15s}
 .pin:hover{transform:translate(-50%,-100%) scale(1.06)}
 .pin i{font-style:normal;display:grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:var(--soft);font-size:.86em}
 .pin.got i{background:var(--blue);color:#fff}
 .pin small{font-weight:600;font-size:.82em;background:var(--soft);border-radius:99px;padding:.18em .6em}
 .pin.full small{background:var(--green);color:#fff}
+.pin.next{animation:puls 1.8s ease-out infinite}.pin.next small{background:var(--blue);color:#fff}
+.game.play{animation:puls 1.8s ease-out infinite}
+@keyframes puls{from{box-shadow:0 .4cqw 1cqw rgba(40,90,130,.22),0 0 0 0 rgba(47,111,178,.55)}to{box-shadow:0 .4cqw 1cqw rgba(40,90,130,.22),0 0 0 1.3cqw rgba(47,111,178,0)}}
 .more{position:absolute;transform:translate(-50%,-50%);padding:.25em .7em;border-radius:99px;background:rgba(253,253,251,.9);box-shadow:0 .3cqw .8cqw rgba(40,90,130,.2);font-weight:600;font-size:.8cqw;color:#5E86A6;white-space:nowrap}
 .brand{position:absolute;left:3cqw;top:2.6cqw}
 .brand{font-size:3.5cqw}.brand svg{position:absolute;left:50%;top:.92em;height:2.5em;transform:translate(-50%,-50%)}.brand h1{position:relative;font-weight:800;font-size:1em;line-height:.92;letter-spacing:-.015em}.brand p{position:relative}
@@ -75,7 +79,7 @@ h1,h2,h3,p{margin:0}
 .block{position:absolute;left:15cqw;width:20cqw;top:14cqw;bottom:-3cqw;background:linear-gradient(90deg,#D9E7F2 0,#F4F9FC 16%,#FDFDFB 42%,#F5F9FC 74%,#D3E3EF 100%);overflow:hidden}
 .block .ln{position:absolute;left:0;right:0;height:.14cqw;background:#D5E5F1}
 #game .dark{position:absolute;inset:0;background:radial-gradient(circle at var(--lx,26cqw) var(--ly,20cqw),rgba(22,41,61,0) 6cqw,rgba(22,41,61,.8) 18cqw);opacity:0;pointer-events:none;transition:opacity .8s}
-#game.ride .dark{opacity:1}
+#game.ride .dark{opacity:0}
 .top-art{position:absolute;left:15cqw;top:.4cqw;width:20cqw}
 .top-art img{width:100%;display:block;filter:grayscale(1) brightness(1.3) contrast(.74);transition:filter 1.2s}
 #game.won .top-art img{filter:none}
@@ -150,7 +154,7 @@ h1,h2,h3,p{margin:0}
 .grp .bb{margin-top:1cqw;padding-top:.9cqw;border-top:.12cqw solid var(--soft);display:flex;align-items:center;gap:.8cqw;justify-content:space-between;font-weight:800;font-size:.95cqw}
 .grp .bb .pill{font-size:.95cqw;padding:.5em 1em}
 .le-foot{position:absolute;left:3cqw;right:3cqw;bottom:1.8cqw;font-size:.92cqw;font-weight:600;opacity:.75}
-@media (prefers-reduced-motion:reduce){.pin,.card.pop,#game .dark,.sky img,.top-art img{transition:none;animation:none}}
+@media (prefers-reduced-motion:reduce){body,.pin.next,.game.play,.pin,.card.pop,#game .dark,.sky img,.top-art img{transition:none;animation:none}}
 </style>
 </head>
 <body>
@@ -168,7 +172,7 @@ h1,h2,h3,p{margin:0}
    <div class="stat"><b id="s-karten"></b><em>Spielkarten gesammelt</em></div>
   </div>
   <div class="acts"><button class="pill pri" id="m-bild" type="button">Unser Sachsenbild</button><button class="pill" id="m-lehr" type="button">Für Lehrkräfte</button></div>
-  <div class="note">Demonstrator von Berger Studios zum Angebot. Beispielinhalte, nicht mit der SBG abgestimmt. Spielbar ist ein Minispiel: der Förderkorb in Freiberg. Dazu der Bildbeitrag als Collage und eine Ansicht für Lehrkräfte mit Beispieldaten. Die Vorlesestimme ist mit KI erzeugt. Datenschutz: keine Anmeldung, keine Cookies, kein Tracking; eure Eingaben bleiben auf dem Gerät. Beim Aufruf verarbeitet der Hoster Vercel technisch nötige Zugriffsdaten wie die IP-Adresse. <a href="https://www.berger-studios.de/impressum" style="color:inherit">Impressum</a></div>
+  <div class="note">Demonstrator von Berger Studios zum Angebot. Beispielinhalte, nicht mit der SBG abgestimmt. Spielbar ist ein Minispiel: der Förderkorb in Freiberg. Dazu der Bildbeitrag als Collage und die Freigabe durch die Lehrkraft mit Beispieldaten. Die Vorlesestimme ist mit KI erzeugt. Datenschutz: keine Anmeldung, keine Cookies, kein Tracking; eure Eingaben bleiben auf dem Gerät. Beim Aufruf verarbeitet der Hoster Vercel technisch nötige Zugriffsdaten wie die IP-Adresse. <a href="https://www.berger-studios.de/impressum" style="color:inherit">Impressum</a></div>
  </section>
 
  <section class="view" id="place" aria-label="Ort">
@@ -201,9 +205,9 @@ h1,h2,h3,p{margin:0}
 
  <section class="view" id="lehr" aria-label="Ansicht für Lehrkräfte">
   <button class="pill back" id="l-back" type="button">Zur Karte</button>
-  <div class="le-head rd"><div class="kick">Ansicht für Lehrkräfte · Beispieldaten</div><h2>Was die Gruppen getan haben</h2><p>Die Ansicht beschreibt in Sätzen, was jede Gruppe getan hat: Teamleistung, Problemlösung und Beteiligung. Die erste Gruppe zeigt, was auf diesem Gerät gespielt wurde.</p></div>
+  <div class="le-head rd"><div class="kick">Für Lehrkräfte · Beispieldaten</div><h2>Bildbeiträge freigeben</h2><p>Ein Bildbeitrag geht erst an die Ausstellung, wenn die Lehrkraft ihn freigegeben hat. Die erste Gruppe zeigt, was auf diesem Gerät gespielt wurde.</p></div>
   <div class="le-grid rd" id="l-grid"></div>
-  <div class="le-foot rd">Keine Noten, keine Punkte, keine Rangliste. Aufgezeichnet wird je Gruppe, nie je Kind. In der fertigen App liegt diese Ansicht hinter der Anmeldung für Lehrkräfte; hier ist sie offen und zeigt Beispieldaten.</div>
+  <div class="le-foot rd">Keine Noten, keine Punkte, keine Rangliste. Die App bewertet nicht und zeichnet nichts zu einzelnen Kindern auf. In der fertigen App gibt die Lehrkraft jeden Bildbeitrag am Gerät der Gruppe frei; hier stehen Beispielgruppen daneben.</div>
  </section>
 
 </div></div>
@@ -240,7 +244,7 @@ function draw(rev){cx.clearRect(0,0,W,H);cx.drawImage(IMG_W,0,0,W,H);P.forEach((
  if(rev){cx.save();cx.beginPath();cx.arc(rev.x,rev.y,rev.r,0,7);cx.clip();cx.drawImage(MASK[rev.i],0,0);cx.restore()}}
 function sync(){const pl=P.filter(p=>!p.ex),g=pl.reduce((a,p)=>a+p.games,0),o=pl.filter(p=>p.games>0).length;
  $('s-orte').innerHTML=`${o} <span>von 10</span>`;$('s-spiele').innerHTML=`${g} <span>von 50</span>`;$('s-karten').innerHTML=`${g} <span>von 50</span>`;
- pl.forEach(p=>{p.pin.className='pin'+(p.games>0?' got':'')+(p.games===5?' full':'');p.pin.innerHTML=`<i>${p.n}</i>${p.name}<small>${p.games} von 5</small>`;p.pin.setAttribute('aria-label',`${p.name}, ${p.games} von 5 Minispielen gespielt`)})}
+ pl.forEach(p=>{const nx=p.k==='freiberg'&&p.games===0;p.pin.className='pin'+(p.games>0?' got':'')+(p.games===5?' full':'')+(nx?' next':'');p.pin.innerHTML=`<i>${p.n}</i>${p.name}<small>${nx?'Hier spielen':p.games+' von 5'}</small>`;p.pin.setAttribute('aria-label',nx?`${p.name}, hier könnt ihr das Minispiel Der Förderkorb spielen`:`${p.name}, ${p.games} von 5 Minispielen gespielt`)})}
 /* Ortsseite */
 function place(i){cur=i;const p=P[i];show('place');$('p-img').src=`img/ort_${p.k}.webp`;$('p-img').alt=`Modell ${p.name}`;$('p-art').classList.toggle('off',p.games===0);$('p-th').textContent=`Ort ${p.n} · Thema ${p.th}`;$('p-name').textContent=p.name;$('p-cap').textContent=T(p.cap,p.e);
  const G=$('p-games');G.innerHTML='';for(let j=0;j<5;j++){const done=j<p.games,play=p.k==='freiberg'&&j===0&&!done,t=p.k==='freiberg'?FREI[j]:[FORM[j],'Beispielformat'];
@@ -250,8 +254,8 @@ function place(i){cur=i;const p=P[i];show('place');$('p-img').src=`img/ort_${p.k
 $('p-back').onclick=()=>{show('map');if(P[cur]&&P[cur].pin)P[cur].pin.focus()};
 cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*LW),y=Math.floor((e.clientY-r.top)/r.height*LH),i=Math.round(LAB[(y*LW+x)*4]/20)-1;if(i>=0&&!P[i].ex)place(i)});
 
-/* Minispiel: Der Förderkorb. Drei Rollen schätzen, das Team einigt sich, dann fährt der Korb. Keine Punkte. */
-const ROLES=['Navigation','Protokoll','Recherche'],MAXD=300,SOL=150,G={step:0,val:0,tips:[],team:null};
+/* Minispiel: Der Förderkorb. Drei Tipps reihum, das Team einigt sich; die App legt keine Rollen fest, dann fährt der Korb. Keine Punkte. */
+const ROLES=['Tipp 1','Tipp 2','Tipp 3'],NTH=['Erster','Zweiter','Dritter'],MAXD=300,SOL=150,G={step:0,val:0,tips:[],team:null};
 const shaft=$('shaft'),cage=$('cage'),game=$('game'),board=$('board');
 const pcOf=d=>4+d/MAXD*92;
 function setCage(d,raw){G.val=raw?Math.round(d):Math.max(0,Math.min(MAXD,Math.round(d/5)*5));const pc=pcOf(raw?d:G.val);cage.style.top=pc+'%';$('rope').style.height=pc+'%';cage.setAttribute('aria-valuenow',G.val);cage.setAttribute('aria-valuetext',G.val+' Meter');const n=$('d-now');if(n)n.firstChild.nodeValue=G.val;
@@ -262,8 +266,8 @@ let USED=[];function mark(d,label,cls){const m=document.createElement('div');m.c
 function startGame(){show('game');G.step=0;G.tips=[];G.team=null;USED=[];$('marks').innerHTML='';game.classList.remove('ride','solved','won');cage.classList.remove('fix');ticks();setCage(0);panel()}
 function panel(){const p=$('panel'),s=G.step;
  const roles=()=>`<div class="roles">${ROLES.map((r,i)=>`<div class="role${s===i+1?' now':''}">${r}<b>${G.tips[i]!=null?G.tips[i]+' m':'?'}</b></div>`).join('')}</div>`;
- if(s===0)p.innerHTML=`<div class="kick">Freiberg · Minispiel 1 von 5 · Schätzfrage</div><h2>Der Förderkorb</h2><p>${T('Glück auf! So grüßen sich Bergleute bis heute. Über 800 Jahre lang haben Menschen hier nach Silber gegraben.','Glück auf! So grüßen sich Bergleute. Mehr als 800 Jahre lang haben Menschen hier Silber gesucht.')}</p><p>${T('Im Bergwerk Reiche Zeche fahren Besucher mit dem Förderkorb nach unten. Wie tief geht es hinab?','Im Bergwerk fährt ein Korb nach unten. Er heißt Förderkorb. Wie tief fährt er?')}</p><div class="btns"><button class="pill pri" id="go" type="button">Los geht’s</button></div><div class="hint">${T('Ihr spielt zu dritt an einem Gerät. Jede Rolle zieht den Korb auf ihren Tipp.','Ihr spielt zu dritt an einem Gerät. Jeder zieht den Korb einmal.')}</div>`;
- else if(s<=3)p.innerHTML=`<div class="kick">Tipp ${s} von 3</div><h2>${ROLES[s-1]} schätzt</h2><p>${T('Zieht den Förderkorb im Schacht auf eure Tiefe.','Zieht den Korb nach unten. So tief, wie ihr glaubt.')}</p><div class="depth" id="d-now">${G.val}<small>Meter</small></div>${roles()}<div class="btns"><button class="pill pri" id="go" type="button">Tipp festlegen</button></div><div class="hint">Mit der Tastatur: Pfeil hoch und runter.</div>`;
+ if(s===0)p.innerHTML=`<div class="kick">Freiberg · Minispiel 1 von 5 · Schätzfrage</div><h2>Der Förderkorb</h2><p>${T('Glück auf! So grüßen sich Bergleute bis heute. Über 800 Jahre lang haben Menschen hier nach Silber gegraben.','Glück auf! So grüßen sich Bergleute. Mehr als 800 Jahre lang haben Menschen hier Silber gesucht.')}</p><p>${T('Im Bergwerk Reiche Zeche fahren Besucher mit dem Förderkorb nach unten. Wie tief geht es hinab?','Im Bergwerk fährt ein Korb nach unten. Er heißt Förderkorb. Wie tief fährt er?')}</p><div class="btns"><button class="pill pri" id="go" type="button">Los geht’s</button></div><div class="hint">${T('Ihr spielt zu dritt an einem Gerät. Das Gerät geht reihum, jeder zieht den Korb auf seinen Tipp.','Ihr spielt zu dritt an einem Gerät. Jeder zieht den Korb einmal.')}</div>`;
+ else if(s<=3)p.innerHTML=`<div class="kick">Tipp ${s} von 3</div><h2>${NTH[s-1]} Tipp</h2><p>${T('Zieht den Förderkorb im Schacht auf eure Tiefe.','Zieht den Korb nach unten. So tief, wie ihr glaubt.')}</p><div class="depth" id="d-now">${G.val}<small>Meter</small></div>${roles()}<div class="btns"><button class="pill pri" id="go" type="button">Tipp festlegen</button></div><div class="hint">Mit der Tastatur: Pfeil hoch und runter.</div>`;
  else if(s===4)p.innerHTML=`<div class="kick">Jetzt gemeinsam</div><h2>Einigt euch</h2><p>${T('Drei Tipps liegen vor. Einigt euch auf einen gemeinsamen Wert und zieht den Korb dorthin.','Ihr habt drei Tipps. Sprecht miteinander. Wählt zusammen eine Zahl. Zieht den Korb dorthin.')}</p><div class="depth" id="d-now">${G.val}<small>Meter</small></div>${roles()}<div class="btns"><button class="pill pri" id="go" type="button">Einfahren</button></div>`;
  else if(s===5)p.innerHTML=`<div class="kick">Es geht abwärts</div><h2>Glück auf!</h2><div class="depth" id="d-now">0<small>Meter</small></div><p>Der Korb fährt. Haltet euch fest.</p>`;
  else if(s===6){const d=Math.abs(G.team-SOL);LAST={tips:G.tips.slice(),team:G.team};p.innerHTML=`<div class="kick">Angekommen</div><h2>Gut 150 Meter</h2><p>${T('Das ist tiefer, als die Dresdner Frauenkirche hoch ist. Früher wurde in Freiberg noch viel tiefer gegraben.','Das ist sehr tief. Die Frauenkirche in Dresden ist 91 Meter hoch. Der Korb fährt noch tiefer.')}</p><p>${T(d===0?'Euer Team lag genau richtig.':d<=25?`Euer Team lag nur ${d} Meter daneben. Das ist stark geschätzt.`:`Euer Team lag ${d} Meter daneben. Unter Tage verschätzt man sich leicht.`,d===0?'Ihr habt genau richtig geschätzt.':d<=25?`Ihr lagt nur ${d} Meter daneben. Das ist sehr gut.`:`Ihr lagt ${d} Meter daneben.`)}</p>${roles()}<div class="btns"><button class="pill pri" id="go" type="button">Spielkarte holen</button></div>`}
@@ -298,7 +302,7 @@ function stopRead(){RD=false;if(AU){const a=AU;AU=null;a.pause()}if(SY)SY.cancel
 function readText(){const v=document.querySelector('.view.on');if(v.id==='map')return 'klasseSachsen. Das ist sächsisch. Karte von Sachsen. '+[...v.querySelectorAll('.stat')].map(e=>e.innerText.replace(/\n/g,' ')).join('. ')+'. '+P.filter(p=>!p.ex).map(p=>p.pin.getAttribute('aria-label')).join('. ');
  return [...v.querySelectorAll('.rd')].map(e=>e.innerText.replace(/\n+/g,'. ')).join('. ')}
 function clips(){const v=document.querySelector('.view.on').id,x=EASY?'e':'n',s=G.step;
- if(v==='map')return{c:['karte']};if(v==='place')return{c:[`ort_${P[cur].k}_${x}`,'fuss_'+x]};if(v==='bild')return{c:['bild_'+x]};
+ if(v==='map')return{c:P[2].games===0?['karte','tipp_karte']:['karte']};if(v==='place')return{c:[`ort_${P[cur].k}_${x}`,'fuss_'+x]};if(v==='bild')return{c:['bild_'+x]};
  if(v==='game')return s===0?{c:['spiel0_'+x]}:s<=3?{c:[`tipp${s}_${x}`]}:s===4?{c:['einigen_'+x]}:s===5?{c:['fahrt']}:s===6?{c:['ziel_'+x],rest:$('panel').querySelectorAll('p')[1].innerText}:{c:['gewinn_'+x]};
  return{c:[]}}
 function speak(t){if(!SY||!t||!RD){stopRead();return}const u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=TEMPO;const vo=SY.getVoices().find(x=>x.lang&&x.lang.startsWith('de'));if(vo)u.voice=vo;u.onend=u.onerror=()=>{if(RD&&!AU)stopRead()};SY.speak(u)}
@@ -342,15 +346,13 @@ function bildDraw(){const c=$('bcv'),x=c.getContext('2d'),S=2048,n=BI.sel.length
  if(!BI.saved)$('b-info').textContent='In der fertigen App entsteht das Bild erst nach der letzten Aufgabe auf der Albrechtsburg. Im Demonstrator stehen alle sechs Beispiel-Orte zur Wahl.'}
 $('m-bild').onclick=openBild;$('b-back').onclick=()=>{show('map');$('m-bild').focus()};
 
-/* Ansicht für Lehrkräfte: beschreibende Sätze je Gruppe, keine Punkte. Gruppe 1 = dieses Gerät, Gruppen 2 und 3 = Beispieldaten. */
-function openLehr(){show('lehr');const g=PL.reduce((a,p)=>a+p.games,0),o=PL.filter(p=>p.games>0).length,L=LAST;let tl,pl,bt;
- if(L){const d=Math.abs(L.team-SOL),lo=Math.min(...L.tips),hi=Math.max(...L.tips);tl=`Beim Förderkorb gab jede Rolle einen Tipp ab (${L.tips.join(', ')} Meter). Danach einigte sich die Gruppe auf ${L.team} Meter.`;pl=`Der gemeinsame Wert lag ${L.team>=lo&&L.team<=hi?'zwischen den':'außerhalb der'} Einzeltipps und wich ${d} Meter von der Lösung ab.`;bt='Alle drei Rollen haben einen eigenen Tipp abgegeben.'}
- else{tl='Auf diesem Gerät wurde der Förderkorb noch nicht gespielt.';pl='Noch keine Beobachtung.';bt='Noch keine Beobachtung.'}
+/* Für Lehrkräfte: Freigabe der Bildbeiträge. Gruppe 1 = dieses Gerät, Gruppen 2 und 3 = Beispieldaten. */
+function openLehr(){show('lehr');const g=PL.reduce((a,p)=>a+p.games,0),o=PL.filter(p=>p.games>0).length;
  const bb=BI.saved?(BI.ok?'<span>Bildbeitrag: freigegeben</span>':'<span>Bildbeitrag: wartet auf Freigabe</span><button class="pill pri" id="l-ok" type="button">Freigeben</button>'):'<span>Bildbeitrag: noch nicht erstellt</span>';
- const card=(n,st,a,b,c,x)=>`<article class="grp"><h3>${n}</h3><div class="stand">${st}</div><h4>Teamleistung</h4><p>${a}</p><h4>Problemlösung</h4><p>${b}</p><h4>Beteiligung</h4><p>${c}</p><div class="bb">${x}</div></article>`;
- $('l-grid').innerHTML=card('Gruppe Bergfink','Dieses Gerät · '+o+' von 10 Orten · '+g+' von 50 Minispielen',tl,pl,bt,bb)
-  +card('Gruppe Elbkiesel','Beispiel · 4 von 10 Orten · 14 von 50 Minispielen','Die Rollen wurden nach jedem Ort getauscht.','Nach einem Fehlversuch hat die Gruppe ihr Vorgehen geändert.','Bei zwei Dilemma-Entscheidungen hat die Gruppe erst nach einer zweiten Runde abgestimmt.','<span>Bildbeitrag: freigegeben</span>')
-  +card('Gruppe Sandstein','Beispiel · 2 von 10 Orten · 6 von 50 Minispielen','Die Gruppe hat sich bei allen Schätzfragen auf einen gemeinsamen Wert geeinigt.','Beim Bild-Detektiv hat die Gruppe den Hinweis genutzt und danach alle vier Spuren gefunden.','Eine Rolle hat bei zwei Aufgaben keinen eigenen Tipp abgegeben.','<span>Bildbeitrag: noch nicht erstellt</span>');
+ const card=(n,st,a,x)=>`<article class="grp"><h3>${n}</h3><div class="stand">${st}</div><p>${a}</p><div class="bb">${x}</div></article>`;
+ $('l-grid').innerHTML=card('Gruppe Bergfink','Dieses Gerät · '+o+' von 10 Orten · '+g+' von 50 Minispielen',BI.saved?(BI.ok?'Das Bild ist freigegeben und steht für die Ausstellung bereit.':'Die Gruppe hat ihr Sachsenbild gespeichert. Schaut es an und gebt es frei.'):'Die Gruppe hat noch kein Sachsenbild gespeichert. Das geht über „Unser Sachsenbild“ auf der Karte.',bb)
+  +card('Gruppe Elbkiesel','Beispiel · 4 von 10 Orten · 14 von 50 Minispielen','Das Bild ist freigegeben und steht für die Ausstellung bereit.','<span>Bildbeitrag: freigegeben</span>')
+  +card('Gruppe Sandstein','Beispiel · 2 von 10 Orten · 6 von 50 Minispielen','Die Gruppe hat noch kein Sachsenbild gespeichert.','<span>Bildbeitrag: noch nicht erstellt</span>');
  const k=$('l-ok');if(k)k.onclick=()=>{BI.ok=true;openLehr()}}
 $('m-lehr').onclick=openLehr;$('l-back').onclick=()=>{show('map');$('m-lehr').focus()};
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');

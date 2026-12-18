@@ -4,7 +4,7 @@ Demonstrator der Berger Studios GmbH zum Angebot für die App „klasseSachsen�
 
 **Live:** https://das-ist-saechsisch.vercel.app
 
-Beispielinhalte, nicht mit der Auftraggeberin abgestimmt. Spielbar ist ein Minispiel: „Der Förderkorb“ in Freiberg (Schätzfrage im Team mit drei Rollen).
+Beispielinhalte, nicht mit der Auftraggeberin abgestimmt. Spielbar ist ein Minispiel: „Der Förderkorb“ in Freiberg (Schätzfrage im Team: drei Tipps reihum, ohne feste Rollen).
 
 ## Was er kann
 
@@ -12,7 +12,7 @@ Beispielinhalte, nicht mit der Auftraggeberin abgestimmt. Spielbar ist ein Minis
 - ein spielbares Minispiel mit Spielkarte als Belohnung
 - Bildbeitrag „Unser Sachsenbild“: regelbasierte Collage aus Spielkarten, ohne KI; Regler für Anordnung, Größe und Farbstimmung; PNG mit 2.048 × 2.048 Pixeln und Metadaten als JSON
 - Vorlesen mit Aufnahmen einer KI-erzeugten Stimme (Ordner `audio/`, laufen offline), Tempo und einfache Sprache; Sätze mit wechselnden Zahlen liest die Stimme des Geräts
-- Ansicht für Lehrkräfte mit beschreibenden Sätzen je Gruppe (Beispieldaten, keine Punkte)
+- Freigabe der Bildbeiträge durch die Lehrkraft (Beispieldaten, keine Punkte)
 - läuft nach dem ersten Aufruf auch ohne Netz (Service Worker)
 - Bedienung mit Maus, Finger und Tastatur; Beschriftungen für Screenreader; Bewegung richtet sich nach der Geräteeinstellung
 - keine Anmeldung, keine Cookies, kein Tracking, keine Inhalte von Drittservern; Eingaben verlassen das Gerät nicht
